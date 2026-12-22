@@ -40,6 +40,8 @@ Record real OpenAI and Anthropic traffic once, then replay the exact responses o
 
 [Quickstart](#quickstart) · [Architecture](#architecture) · [Replay matching](#replay-matching) · [Configuration](#configuration) · [CLI](#cli) · [OpenAPI spec](api/openapi.yaml)
 
+</div>
+
 MockLLM is a self-hosted, API-compatible mock server for OpenAI and Anthropic
 SDKs. Point your application at MockLLM while it transparently proxies real
 provider traffic and records every interaction; then compile the recording
@@ -85,67 +87,45 @@ original LLM provider during replay.**
 
 Build and run:
 
-<div align="left">
-
 ```bash
 make build
 ./bin/mockllm serve            # default config: configs/config.yaml, SQLite storage
 ```
 
-</div>
-
 ### 1. Record
-
-<div align="left">
 
 ```bash
 ./bin/mockllm record start --name checkout-agent-test
 ```
 
-</div>
-
 The response includes proxy URLs. Configure your application exactly as you
 would for the real provider — just change the base URL:
-
-<div align="left">
 
 ```text
 OpenAI:    OPENAI_BASE_URL=http://localhost:8080/record/rec_xxx/openai/v1
 Anthropic: ANTHROPIC_BASE_URL=http://localhost:8080/record/rec_xxx/anthropic
 ```
 
-</div>
-
 Run your application workflow. MockLLM forwards every request to the real
 provider, captures the exchange, and persists it asynchronously.
 
 ### 2. Stop and compile
-
-<div align="left">
 
 ```bash
 ./bin/mockllm record stop rec_xxx
 ./bin/mockllm record compile rec_xxx --name checkout-agent-transcript
 ```
 
-</div>
-
 Compiling produces an immutable transcript (`tr_xxx`) with a content hash and
 a replayability verdict.
 
 ### 3. Subscribe and replay
 
-<div align="left">
-
 ```bash
 ./bin/mockllm transcript subscribe tr_xxx
 ```
 
-</div>
-
 Point your application at the replay base URLs and attach the transcript:
-
-<div align="left">
 
 ```text
 OpenAI:    OPENAI_BASE_URL=http://localhost:8080/openai/v1
@@ -154,8 +134,6 @@ Anthropic: ANTHROPIC_BASE_URL=http://localhost:8080/anthropic
 Headers:  X-Mock-Transcript-ID: tr_xxx
           X-Mock-Session-ID: sess_xxx
 ```
-
-</div>
 
 Every matching request now returns the recorded response — byte-identical
 bodies, identical SSE event streams, zero upstream calls. Requests that do
@@ -168,8 +146,6 @@ session per transcript. Each subscription is an isolated cursor: advancing
 one session never affects another.
 
 ## Architecture
-
-<div align="left">
 
 ```text
             CLIENT APPLICATIONS
@@ -192,8 +168,6 @@ one session never affects another.
    SQLite / PostgreSQL      Blob storage
    metadata + cursors      bodies + SSE + canonical JSON
 ```
-
-</div>
 
 - **Recording and replay are independent engines** that share one canonical
   transcript representation.
@@ -235,16 +209,12 @@ Configuration is loaded from `configs/config.yaml`, overlaid by
 `MOCKLLM_*` environment variables (`__` separates nesting), with `${VAR}`
 expansion for secrets:
 
-<div align="left">
-
 ```bash
 MOCKLLM_SERVER__PORT=9090
 MOCKLLM_DATABASE__DRIVER=postgres
 MOCKLLM_DATABASE__DSN="${DATABASE_URL}"
 MOCKLLM_REPLAY__FALLBACK_TO_UPSTREAM=false
 ```
-
-</div>
 
 Key sections: `server`, `database`, `blob_storage`, `recording`,
 `replay`, `providers`, `security`, `observability`. See
@@ -257,8 +227,6 @@ explicitly logged and marked with an `X-Mock-Fallback` response header —
 replay never silently calls upstream (PRD invariant 11).
 
 ## CLI
-
-<div align="left">
 
 ```bash
 mockllm serve [--config path] [--port n]
@@ -273,8 +241,6 @@ mockllm transcript import transcript.json [--no-preserve-ids]
 mockllm replay --transcript tr_xxx [--session sess_xxx]
 mockllm session list [--transcript tr_xxx] | reset sess_xxx | close sess_xxx | history sess_xxx
 ```
-
-</div>
 
 All commands accept `--addr` (server base URL) and `--json` (raw JSON
 output).
@@ -297,19 +263,13 @@ startup — never silently replayable (PRD 19.4, invariant 15).
 
 ## Docker
 
-<div align="left">
-
 ```bash
 make docker          # build the image (multi-stage, non-root, healthcheck)
 make up              # compose: mockllm + postgres 17
 docker compose up mockllm-sqlite     # sqlite-only variant
 ```
 
-</div>
-
 ## Development
-
-<div align="left">
 
 ```bash
 make test        # unit + integration tests
@@ -319,11 +279,7 @@ make smoke       # end-to-end smoke test of the built binary:
                  #   fake upstream -> record -> compile -> subscribe -> replay
 ```
 
-</div>
-
 Layout (modular monolith):
-
-<div align="left">
 
 ```text
 cmd/mockllm            CLI entrypoint (cobra)
@@ -339,8 +295,6 @@ internal/observability logging, metrics, tracing hooks
 tests/integration      end-to-end: record -> compile -> subscribe -> replay
 migrations/            review copies of the embedded SQL migrations
 ```
-
-</div>
 
 ## Security notes
 
@@ -385,5 +339,3 @@ credential redaction, and graceful shutdown verified by the test suite
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
-</div>
