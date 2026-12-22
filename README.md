@@ -12,6 +12,7 @@
 
 Record real OpenAI and Anthropic traffic once, then replay the exact responses offline, streaming included.
 
+[![CI](https://github.com/jymchng/mockllm/actions/workflows/ci.yml/badge.svg)](https://github.com/jymchng/mockllm/actions/workflows/ci.yml)
 [![Docker](https://github.com/jymchng/mockllm/actions/workflows/docker.yml/badge.svg)](https://github.com/jymchng/mockllm/actions/workflows/docker.yml)
 [![License](https://img.shields.io/github/license/jymchng/mockllm?style=flat-square&color=6442D6)](LICENSE)
 [![Go version](https://img.shields.io/github/go-mod/go-version/jymchng/mockllm?style=flat-square&logo=go&logoColor=white)](go.mod)
@@ -84,6 +85,9 @@ original LLM provider during replay.**
   JSON-path body redaction; tenant field on all records.
 
 ## Install
+
+Each version tag publishes binaries for Linux, macOS and Windows (amd64 and arm64) on the
+[releases page](https://github.com/jymchng/mockllm/releases), with SHA-256 checksums. Or install with Go:
 
 Requires Go 1.26+. This installs `mockllm` into `$(go env GOPATH)/bin`:
 

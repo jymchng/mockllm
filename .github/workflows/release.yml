@@ -1,0 +1,120 @@
+# Pushing a version tag (v1.2.3 or v1.2.3-rc.1) that is on main builds binaries
+# and publishes them as a GitHub release.
+#
+# Manual runs: leave the tag empty to build without publishing, or give an
+# existing tag to build it and attach the binaries to its release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag (empty = build only, publish nothing)
+        required: false
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+env:
+  TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || github.sha }}
+          fetch-depth: 0
+      - name: Check the tag
+        id: version
+        run: |
+          if [ -z "$TAG" ]; then
+            echo "version=v0.0.0-dryrun" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::$TAG is not a version tag like v1.2.3"; exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main"; exit 1
+          fi
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        goos: [linux, darwin, windows]
+        goarch: [amd64, arm64]
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GOOS: ${{ matrix.goos }}
+      GOARCH: ${{ matrix.goarch }}
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || github.sha }}
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Build and package
+        run: |
+          name="mockllm_${VERSION}_${GOOS}_${GOARCH}"
+          ext=""; if [ "$GOOS" = windows ]; then ext=.exe; fi
+          mkdir -p "dist/$name"
+          go build -trimpath -ldflags "-s -w -X main.Version=${VERSION}" -o "dist/$name/mockllm$ext" ./cmd/mockllm
+          cp -r README.md LICENSE configs "dist/$name/"
+          cd dist
+          if [ "$GOOS" = windows ]; then zip -qr "$name.zip" "$name"; else tar -czf "$name.tar.gz" "$name"; fi
+      - name: Run the binary
+        if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
+        run: |
+          cd "dist/mockllm_${VERSION}_linux_amd64"
+          ./mockllm version | tee version.txt
+          grep -qF "$VERSION" version.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.goos }}-${{ matrix.goarch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+  publish:
+    needs: [check, build]
+    if: github.event_name == 'push' || inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        run: |
+          cd dist
+          sha256sum -- * > ../checksums.txt
+          mv ../checksums.txt .
+          cat checksums.txt
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            flags=(); if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes "${flags[@]}" -- *
+          else
+            gh release upload "$TAG" --clobber -- *
+          fi

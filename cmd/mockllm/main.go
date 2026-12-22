@@ -9,8 +9,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// Version is the MockLLM release version.
-const Version = "1.0.0"
+// Version is the MockLLM release version, set by release builds via -ldflags.
+var Version = "dev"
 
 func main() {
 	root := newRootCmd()
