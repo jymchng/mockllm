@@ -1,0 +1,74 @@
+# MockLLM default configuration. Values mirror the built-in defaults in
+# internal/config; override via MOCKLLM_* environment variables, e.g.
+#   MOCKLLM_SERVER__PORT=9090
+#   MOCKLLM_DATABASE__DRIVER=postgres
+#   MOCKLLM_DATABASE__DSN="${DATABASE_URL}"
+
+server:
+  host: "0.0.0.0"
+  port: 8080
+  read_timeout: 30s
+  write_timeout: 0s      # 0 = no timeout (required for streaming)
+  idle_timeout: 120s
+  shutdown_timeout: 30s
+
+database:
+  driver: sqlite         # sqlite | postgres | memory
+  dsn: ""                # empty: derived from sqlite_path; set for postgres
+  sqlite_path: "./data/mockllm.db"
+  max_open_connections: 25
+  max_idle_connections: 10
+
+blob_storage:
+  driver: local          # local | memory
+  path: "./data/blobs"
+
+recording:
+  enabled: true
+  capture_requests: true
+  capture_responses: true
+  capture_headers: true
+  capture_streaming: true
+  capture_timing: true
+  continue_on_capture_error: true
+  max_body_size: 52428800
+  queue_size: 1000
+
+replay:
+  enabled: true
+  default_mode: strict   # strict | normalized | ordered | keyed
+  strict_matching: true
+  preserve_stream_timing: true
+  fallback_to_upstream: false   # hybrid mode: disabled by default (PRD 5.3)
+  default_speed_multiplier: 1.0
+  matching:
+    ignored_headers:
+      - authorization
+      - x-request-id
+    ignored_json_paths: []
+    default_session_name: default
+
+providers:
+  openai:
+    base_url: "https://api.openai.com"
+    timeout: 120s
+  anthropic:
+    base_url: "https://api.anthropic.com"
+    timeout: 120s
+
+security:
+  redact_headers:
+    - authorization
+    - x-api-key
+    - api-key
+    - cookie
+    - set-cookie
+  redact_json_paths: []   # e.g. ["$.password", "$.access_token"]
+
+observability:
+  log_level: info
+  logging: true
+  metrics: true
+  tracing: true
+
+tenant: default

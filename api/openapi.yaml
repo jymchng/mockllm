@@ -1,0 +1,519 @@
+openapi: 3.1.0
+info:
+  title: MockLLM API
+  version: "1.0.0"
+  description: |
+    Deterministic LLM mock server, recording and transcript replay platform.
+
+    Three surface areas:
+      - Administrative API under /mock/v1: recording sessions, transcripts,
+        replay sessions, execution history.
+      - Provider-compatible endpoints under /openai and /anthropic: point
+        existing SDKs at MockLLM and add the X-Mock-Transcript-ID and
+        X-Mock-Session-ID headers to replay a recorded transcript.
+      - Recording proxy under /record/{recording_id}/{provider}/...: use the
+        returned proxy URLs as the application's API base URL while recording.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: health
+  - name: recordings
+  - name: transcripts
+  - name: sessions
+  - name: openai
+  - name: anthropic
+paths:
+  /health:
+    get:
+      tags: [health]
+      summary: Overall health
+      responses:
+        "200": { description: OK }
+  /health/live:
+    get:
+      tags: [health]
+      summary: Liveness probe
+      responses:
+        "200": { description: OK }
+  /health/ready:
+    get:
+      tags: [health]
+      summary: Readiness probe (checks storage)
+      responses:
+        "200": { description: Ready }
+        "503": { description: Not ready }
+  /metrics:
+    get:
+      tags: [health]
+      summary: Prometheus metrics
+      responses:
+        "200":
+          description: Prometheus text exposition
+          content:
+            text/plain: {}
+
+  /mock/v1/recordings:
+    post:
+      tags: [recordings]
+      summary: Create a recording session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRecordingRequest"
+      responses:
+        "201":
+          description: Recording created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recording"
+        "400": { $ref: "#/components/responses/Error" }
+    get:
+      tags: [recordings]
+      summary: List recordings
+      responses:
+        "200":
+          description: List of recordings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Recording" }
+                  total: { type: integer }
+  /mock/v1/recordings/{id}:
+    get:
+      tags: [recordings]
+      summary: Get a recording
+      parameters: [{ $ref: "#/components/parameters/RecordingID" }]
+      responses:
+        "200":
+          description: Recording
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Recording" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [recordings]
+      summary: Delete a recording and its payloads
+      parameters: [{ $ref: "#/components/parameters/RecordingID" }]
+      responses:
+        "200": { description: Deleted }
+  /mock/v1/recordings/{id}/stop:
+    post:
+      tags: [recordings]
+      summary: Stop a recording
+      parameters: [{ $ref: "#/components/parameters/RecordingID" }]
+      responses:
+        "200": { description: Stopped }
+        "409": { $ref: "#/components/responses/Error" }
+  /mock/v1/recordings/{id}/pause:
+    post:
+      tags: [recordings]
+      summary: Pause capture (traffic still forwarded)
+      parameters: [{ $ref: "#/components/parameters/RecordingID" }]
+      responses:
+        "200": { description: Paused }
+  /mock/v1/recordings/{id}/resume:
+    post:
+      tags: [recordings]
+      summary: Resume capture
+      parameters: [{ $ref: "#/components/parameters/RecordingID" }]
+      responses:
+        "200": { description: Resumed }
+  /mock/v1/recordings/{id}/interactions:
+    get:
+      tags: [recordings]
+      summary: List recorded interactions (metadata)
+      parameters: [{ $ref: "#/components/parameters/RecordingID" }]
+      responses:
+        "200": { description: Interaction list }
+  /mock/v1/recordings/{id}/interactions/{iid}:
+    get:
+      tags: [recordings]
+      summary: Get one interaction with bodies and stream events
+      parameters:
+        - { $ref: "#/components/parameters/RecordingID" }
+        - name: iid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Interaction }
+  /mock/v1/recordings/{id}/compile:
+    post:
+      tags: [recordings]
+      summary: Compile a stopped recording into a transcript
+      parameters: [{ $ref: "#/components/parameters/RecordingID" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                include_streaming: { type: boolean, default: true }
+                include_errors: { type: boolean, default: false }
+                validate_replayability: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Transcript compiled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompileResponse"
+  /mock/v1/recordings/{id}/export:
+    get:
+      tags: [recordings]
+      summary: Export a recording (interactions with bodies and events)
+      parameters: [{ $ref: "#/components/parameters/RecordingID" }]
+      responses:
+        "200": { description: Recording export }
+
+  /mock/v1/transcripts:
+    post:
+      tags: [transcripts]
+      summary: Register a transcript (canonical or export envelope)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TranscriptExport" }
+      responses:
+        "201": { description: Registered }
+        "409": { $ref: "#/components/responses/Error" }
+    get:
+      tags: [transcripts]
+      summary: List transcripts
+      responses:
+        "200": { description: Transcript list }
+  /mock/v1/transcripts/{id}:
+    get:
+      tags: [transcripts]
+      summary: Get transcript metadata
+      parameters: [{ $ref: "#/components/parameters/TranscriptID" }]
+      responses:
+        "200": { description: Transcript metadata }
+    delete:
+      tags: [transcripts]
+      summary: Delete a transcript
+      parameters: [{ $ref: "#/components/parameters/TranscriptID" }]
+      responses:
+        "200": { description: Deleted }
+  /mock/v1/transcripts/{id}/subscribe:
+    post:
+      tags: [transcripts]
+      summary: Subscribe a new independent replay session
+      parameters: [{ $ref: "#/components/parameters/TranscriptID" }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                session_name: { type: string }
+      responses:
+        "201":
+          description: Subscribed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transcript_id: { type: string }
+                  session_id: { type: string }
+                  status: { type: string, enum: [subscribed] }
+                  cursor: { type: integer }
+  /mock/v1/transcripts/{id}/export:
+    get:
+      tags: [transcripts]
+      summary: Export a portable transcript document
+      parameters: [{ $ref: "#/components/parameters/TranscriptID" }]
+      responses:
+        "200": { description: Export envelope }
+  /mock/v1/transcripts/import:
+    post:
+      tags: [transcripts]
+      summary: Import a transcript document
+      parameters:
+        - name: preserve_ids
+          in: query
+          schema: { type: boolean, default: true }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TranscriptExport" }
+      responses:
+        "201": { description: Imported }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /mock/v1/sessions:
+    get:
+      tags: [sessions]
+      summary: List replay sessions
+      parameters:
+        - name: transcript_id
+          in: query
+          schema: { type: string }
+      responses:
+        "200": { description: Session list }
+  /mock/v1/sessions/{id}:
+    get:
+      tags: [sessions]
+      summary: Get a replay session
+      parameters: [{ $ref: "#/components/parameters/SessionID" }]
+      responses:
+        "200": { description: Session }
+  /mock/v1/sessions/{id}/reset:
+    post:
+      tags: [sessions]
+      summary: Reset the session cursor to zero
+      parameters: [{ $ref: "#/components/parameters/SessionID" }]
+      responses:
+        "200": { description: Reset }
+  /mock/v1/sessions/{id}/close:
+    post:
+      tags: [sessions]
+      summary: Close a session
+      parameters: [{ $ref: "#/components/parameters/SessionID" }]
+      responses:
+        "200": { description: Closed }
+  /mock/v1/sessions/{id}/history:
+    get:
+      tags: [sessions]
+      summary: Replay execution history
+      parameters: [{ $ref: "#/components/parameters/SessionID" }]
+      responses:
+        "200": { description: Execution list }
+
+  /record/{recording_id}/{provider}/{path}:
+    x-verb: any
+    servers: []
+    post:
+      tags: [recordings]
+      summary: Recording proxy (any method). Forwarded transparently to the
+        provider while capturing request, response, and stream events.
+      parameters:
+        - name: recording_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, enum: [openai, anthropic] }
+        - name: path
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Provider response (forwarded verbatim) }
+        "409": { description: Recording not active }
+
+  /openai/v1/chat/completions:
+    post:
+      tags: [openai]
+      summary: OpenAI Chat Completions (recorded replay)
+      parameters:
+        - { $ref: "#/components/parameters/TranscriptHeader" }
+        - { $ref: "#/components/parameters/SessionHeader" }
+      responses:
+        "200": { description: Recorded response }
+        "422": { $ref: "#/components/responses/Error" }
+  /openai/v1/models:
+    get:
+      tags: [openai]
+      summary: OpenAI Models (recorded replay or deterministic synthetic list)
+      parameters:
+        - { $ref: "#/components/parameters/TranscriptHeader" }
+      responses:
+        "200": { description: Model list }
+  /openai/v1/responses:
+    post:
+      tags: [openai]
+      summary: OpenAI Responses API (recorded replay)
+      parameters:
+        - { $ref: "#/components/parameters/TranscriptHeader" }
+        - { $ref: "#/components/parameters/SessionHeader" }
+      responses:
+        "200": { description: Recorded response }
+  /openai/v1/embeddings:
+    post:
+      tags: [openai]
+      summary: OpenAI Embeddings (recorded replay)
+      parameters:
+        - { $ref: "#/components/parameters/TranscriptHeader" }
+        - { $ref: "#/components/parameters/SessionHeader" }
+      responses:
+        "200": { description: Recorded response }
+
+  /anthropic/v1/messages:
+    post:
+      tags: [anthropic]
+      summary: Anthropic Messages (recorded replay, streaming supported)
+      parameters:
+        - { $ref: "#/components/parameters/TranscriptHeader" }
+        - { $ref: "#/components/parameters/SessionHeader" }
+      responses:
+        "200": { description: Recorded response (SSE when streaming) }
+        "422": { $ref: "#/components/responses/Error" }
+  /anthropic/v1/messages/count_tokens:
+    post:
+      tags: [anthropic]
+      summary: Anthropic Count Tokens (recorded replay or deterministic estimate)
+      parameters:
+        - { $ref: "#/components/parameters/TranscriptHeader" }
+      responses:
+        "200": { description: Token count }
+  /anthropic/v1/models:
+    get:
+      tags: [anthropic]
+      summary: Anthropic Models (recorded replay or deterministic synthetic list)
+      parameters:
+        - { $ref: "#/components/parameters/TranscriptHeader" }
+      responses:
+        "200": { description: Model list }
+
+components:
+  parameters:
+    RecordingID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    TranscriptID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    SessionID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    TranscriptHeader:
+      name: X-Mock-Transcript-ID
+      in: header
+      required: true
+      schema: { type: string }
+    SessionHeader:
+      name: X-Mock-Session-ID
+      in: header
+      required: false
+      schema: { type: string }
+  responses:
+    Error:
+      description: Structured error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+                  request_id: { type: string }
+  schemas:
+    CreateRecordingRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        providers:
+          type: array
+          items: { type: string }
+        capture:
+          type: object
+          properties:
+            requests: { type: boolean }
+            responses: { type: boolean }
+            headers: { type: boolean }
+            streaming: { type: boolean }
+            timing: { type: boolean }
+        configuration:
+          type: object
+          properties:
+            continue_on_capture_error: { type: boolean }
+            max_body_size: { type: integer }
+    Recording:
+      type: object
+      properties:
+        recording_id: { type: string }
+        name: { type: string }
+        status:
+          type: string
+          enum: [active, paused, stopping, stopped, compiling, compiled, failed, incomplete]
+        providers: { type: array, items: { type: string } }
+        started_at: { type: string }
+        stopped_at: { type: string }
+        interaction_count: { type: integer }
+        capture_errors: { type: integer }
+        proxy_urls:
+          type: object
+          additionalProperties: { type: string }
+        configuration: { type: object }
+    CompileResponse:
+      type: object
+      properties:
+        transcript_id: { type: string }
+        recording_id: { type: string }
+        name: { type: string }
+        status: { type: string }
+        interaction_count: { type: integer }
+        replayable: { type: boolean }
+        content_hash: { type: string }
+        created_at: { type: string }
+    TranscriptExport:
+      type: object
+      description: Either a bare canonical transcript or an export envelope.
+      properties:
+        transcript:
+          type: object
+          properties:
+            version: { type: string, const: "1.0" }
+            id: { type: string }
+            name: { type: string }
+            created_at: { type: string }
+            providers: { type: array, items: { type: string } }
+            interactions:
+              type: array
+              items:
+                type: object
+                properties:
+                  sequence: { type: integer }
+                  provider: { type: string }
+                  method: { type: string }
+                  path: { type: string }
+                  query: { type: string }
+                  request:
+                    type: object
+                    properties:
+                      headers: { type: object }
+                      body: {}
+                  response:
+                    type: object
+                    properties:
+                      status: { type: integer }
+                      headers: { type: object }
+                      body: {}
+                      body_raw: { type: string, description: base64 raw response bytes }
+                  streaming: { type: boolean }
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        sequence: { type: integer }
+                        timestamp_offset_ms: { type: integer }
+                        event_type: { type: string }
+                        raw_data: { type: string }
+        meta: { type: object }

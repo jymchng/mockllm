@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 160" width="657" height="160" role="img" aria-label="MockLLM">
+<title>MockLLM</title>
+<path fill="#6442D6" d="M38 22H146A22 22 0 0 1 168 44V104A22 22 0 0 1 146 126H76L46 150V126H38A22 22 0 0 1 16 104V44A22 22 0 0 1 38 22Z"/>
+<rect x="36" y="48" width="112" height="52" rx="26" fill="#FFFFFF"/>
+<circle cx="62" cy="74" r="14" fill="#D92D4A"/><circle cx="122" cy="74" r="10" fill="none" stroke="#6442D6" stroke-width="8"/>
+<path stroke="#6442D6" stroke-width="6" stroke-linecap="round" d="M84 74H100"/>
+<g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(208 112)" stroke="#1E1836" d="M0 -48V0M0 -28A20 20 0 0 1 40 -28V0M40 -28A20 20 0 0 1 80 -28V0"/><path transform="translate(311 112)" stroke="#1E1836" d="M48 -24A24 24 0 1 1 0 -24A24 24 0 1 1 48 -24Z"/><path transform="translate(382 112)" stroke="#1E1836" d="M41 -41A24 24 0 1 0 41 -7"/><path transform="translate(448 112)" stroke="#1E1836" d="M0 -76V0M34 -48L0 -19M12 -29L36 0"/><path transform="translate(507 112)" stroke="#6442D6" d="M0 -76V0"/><path transform="translate(530 112)" stroke="#6442D6" d="M0 -76V0"/><path transform="translate(553 112)" stroke="#6442D6" d="M0 -48V0M0 -28A20 20 0 0 1 40 -28V0M40 -28A20 20 0 0 1 80 -28V0"/></g>
+</svg>

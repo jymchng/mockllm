@@ -1,0 +1,46 @@
+# MockLLM development deployment with PostgreSQL. Production deployments
+# must use secure credentials rather than these example values (PRD 29.1).
+services:
+  mockllm:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      MOCKLLM_DATABASE__DRIVER: postgres
+      MOCKLLM_DATABASE__DSN: postgres://mockllm:mockllm@postgres:5432/mockllm?sslmode=disable
+      MOCKLLM_BLOB_STORAGE__PATH: /app/data/blobs
+    volumes:
+      - mockllm-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # SQLite-only development (no postgres): run with
+  #   docker compose up mockllm-sqlite
+  mockllm-sqlite:
+    profiles: ["sqlite"]
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      MOCKLLM_DATABASE__SQLITE_PATH: /app/data/mockllm.db
+    volumes:
+      - mockllm-data:/app/data
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: mockllm
+      POSTGRES_PASSWORD: mockllm
+      POSTGRES_DB: mockllm
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mockllm -d mockllm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mockllm-data:
+  postgres-data:
