@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/mockllm/mockllm/internal/storage"
-	"github.com/mockllm/mockllm/internal/transcript"
+	"github.com/jymchng/mockllm/internal/storage"
+	"github.com/jymchng/mockllm/internal/transcript"
 )
 
 func newSession(t *testing.T) (*Store, *storage.ReplaySession) {

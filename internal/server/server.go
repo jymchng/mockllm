@@ -6,7 +6,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/mockllm/mockllm/internal/config"
+	"github.com/jymchng/mockllm/internal/config"
 	"net/http"
 )
 

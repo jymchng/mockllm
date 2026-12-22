@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/mockllm/mockllm/internal/apierrors"
-	"github.com/mockllm/mockllm/internal/matchutil"
-	"github.com/mockllm/mockllm/internal/storage"
+	"github.com/jymchng/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/matchutil"
+	"github.com/jymchng/mockllm/internal/storage"
 )
 
 // Interaction metadata-only DTO for list endpoints.

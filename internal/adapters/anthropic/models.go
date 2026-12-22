@@ -3,7 +3,7 @@ package anthropic
 import (
 	"net/http"
 
-	"github.com/mockllm/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/apierrors"
 )
 
 // Models serves GET /anthropic/v1/models with recorded replay first and a

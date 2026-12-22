@@ -17,9 +17,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mockllm/mockllm/internal/app"
-	"github.com/mockllm/mockllm/internal/config"
-	"github.com/mockllm/mockllm/internal/sse"
+	"github.com/jymchng/mockllm/internal/app"
+	"github.com/jymchng/mockllm/internal/config"
+	"github.com/jymchng/mockllm/internal/sse"
 )
 
 // fakeProvider is a deterministic stand-in for real LLM providers with hit

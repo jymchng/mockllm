@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/mockllm/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/apierrors"
 )
 
 func healthHandler() http.HandlerFunc {

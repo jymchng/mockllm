@@ -3,7 +3,7 @@ package openai
 import (
 	"net/http"
 
-	"github.com/mockllm/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/apierrors"
 )
 
 // Models serves GET /openai/v1/models. A recorded models interaction is

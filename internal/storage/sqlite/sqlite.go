@@ -5,7 +5,7 @@ package sqlite
 import (
 	"log/slog"
 
-	"github.com/mockllm/mockllm/internal/storage/sqlstore"
+	"github.com/jymchng/mockllm/internal/storage/sqlstore"
 )
 
 // New opens a SQLite-backed storage.Store.

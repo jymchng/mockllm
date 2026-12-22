@@ -4,7 +4,7 @@
 package recording
 
 import (
-	"github.com/mockllm/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/apierrors"
 )
 
 // Recording lifecycle states (PRD section 18).

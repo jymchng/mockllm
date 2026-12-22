@@ -5,7 +5,7 @@ package postgres
 import (
 	"log/slog"
 
-	"github.com/mockllm/mockllm/internal/storage/sqlstore"
+	"github.com/jymchng/mockllm/internal/storage/sqlstore"
 )
 
 // New opens a PostgreSQL-backed storage.Store.

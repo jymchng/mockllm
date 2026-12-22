@@ -83,6 +83,15 @@ original LLM provider during replay.**
 - **Security** — credentials never persisted; configurable header and
   JSON-path body redaction; tenant field on all records.
 
+## Install
+
+Requires Go 1.26+. This installs `mockllm` into `$(go env GOPATH)/bin`:
+
+```bash
+go install github.com/jymchng/mockllm/cmd/mockllm@latest
+mockllm serve                  # built-in defaults, SQLite storage in ./data
+```
+
 ## Quickstart
 
 Build and run:

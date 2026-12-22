@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mockllm/mockllm/internal/client"
+	"github.com/jymchng/mockllm/internal/client"
 )
 
 func clientNew(addr string) *client.Client { return client.New(addr) }

@@ -6,7 +6,7 @@ package openai
 import (
 	"net/http"
 
-	"github.com/mockllm/mockllm/internal/replay"
+	"github.com/jymchng/mockllm/internal/replay"
 )
 
 // Handler serves OpenAI-compatible routes in replay mode.

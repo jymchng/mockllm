@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/mockllm/mockllm/internal/config"
+	"github.com/jymchng/mockllm/internal/config"
 )
 
 // NewClients builds one HTTP client per configured provider. The transport

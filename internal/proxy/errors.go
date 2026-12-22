@@ -3,7 +3,7 @@ package proxy
 import (
 	"net/http"
 
-	"github.com/mockllm/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/apierrors"
 )
 
 // The recording proxy reports errors using the provider-compatible error

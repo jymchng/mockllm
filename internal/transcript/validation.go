@@ -3,7 +3,7 @@ package transcript
 import (
 	"sort"
 
-	"github.com/mockllm/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/apierrors"
 )
 
 // Validate checks canonical transcript structure (PRD section 26.2).

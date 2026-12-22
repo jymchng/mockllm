@@ -3,7 +3,7 @@ package recording
 import (
 	"sync/atomic"
 
-	"github.com/mockllm/mockllm/internal/storage"
+	"github.com/jymchng/mockllm/internal/storage"
 )
 
 // active is the in-memory runtime state of a live recording session.

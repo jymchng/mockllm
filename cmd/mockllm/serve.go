@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/mockllm/mockllm/internal/app"
-	"github.com/mockllm/mockllm/internal/config"
+	"github.com/jymchng/mockllm/internal/app"
+	"github.com/jymchng/mockllm/internal/config"
 )
 
 func newServeCmd() *cobra.Command {

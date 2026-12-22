@@ -8,7 +8,7 @@ package replay
 import (
 	"net/http"
 
-	"github.com/mockllm/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/apierrors"
 )
 
 // MockLLM control headers.

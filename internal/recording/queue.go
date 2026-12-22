@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/mockllm/mockllm/internal/observability"
-	"github.com/mockllm/mockllm/internal/storage"
+	"github.com/jymchng/mockllm/internal/observability"
+	"github.com/jymchng/mockllm/internal/storage"
 )
 
 // persistTask is one asynchronously persisted captured interaction.

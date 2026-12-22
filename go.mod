@@ -1,4 +1,4 @@
-module github.com/mockllm/mockllm
+module github.com/jymchng/mockllm
 
 go 1.26.0
 

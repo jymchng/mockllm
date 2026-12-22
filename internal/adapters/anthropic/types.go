@@ -6,7 +6,7 @@ package anthropic
 import (
 	"net/http"
 
-	"github.com/mockllm/mockllm/internal/replay"
+	"github.com/jymchng/mockllm/internal/replay"
 )
 
 // Handler serves Anthropic-compatible routes in replay mode.

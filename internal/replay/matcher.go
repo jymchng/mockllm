@@ -3,9 +3,9 @@ package replay
 import (
 	"strconv"
 
-	"github.com/mockllm/mockllm/internal/apierrors"
-	"github.com/mockllm/mockllm/internal/config"
-	"github.com/mockllm/mockllm/internal/transcript"
+	"github.com/jymchng/mockllm/internal/apierrors"
+	"github.com/jymchng/mockllm/internal/config"
+	"github.com/jymchng/mockllm/internal/transcript"
 )
 
 // matchFromCursor finds the expected interaction for a request given the

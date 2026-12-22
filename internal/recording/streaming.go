@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mockllm/mockllm/internal/ids"
-	"github.com/mockllm/mockllm/internal/sse"
-	"github.com/mockllm/mockllm/internal/storage"
+	"github.com/jymchng/mockllm/internal/ids"
+	"github.com/jymchng/mockllm/internal/sse"
+	"github.com/jymchng/mockllm/internal/storage"
 )
 
 // StreamCapture forwards upstream bytes to the client while capturing raw
