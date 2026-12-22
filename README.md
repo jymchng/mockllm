@@ -13,6 +13,7 @@
 Record real OpenAI and Anthropic traffic once, then replay the exact responses offline, streaming included.
 
 [![CI](https://github.com/jymchng/mockllm/actions/workflows/ci.yml/badge.svg)](https://github.com/jymchng/mockllm/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jymchng/mockllm?style=flat-square)](https://github.com/jymchng/mockllm/releases)
 [![Docker](https://github.com/jymchng/mockllm/actions/workflows/docker.yml/badge.svg)](https://github.com/jymchng/mockllm/actions/workflows/docker.yml)
 [![License](https://img.shields.io/github/license/jymchng/mockllm?style=flat-square&color=6442D6)](LICENSE)
 [![Go version](https://img.shields.io/github/go-mod/go-version/jymchng/mockllm?style=flat-square&logo=go&logoColor=white)](go.mod)
@@ -348,6 +349,11 @@ independent replay sessions, and replay byte-identical responses offline
 with zero upstream calls — with mismatch errors, restart persistence,
 credential redaction, and graceful shutdown verified by the test suite
 (`go test ./...`, `go test -race ./...`, `scripts/dev-smoke.sh`).
+
+## Contributing
+
+Rules for people and coding agents are in [AGENTS.md](AGENTS.md). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

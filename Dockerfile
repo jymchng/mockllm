@@ -8,7 +8,8 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN go build -ldflags="-s -w" -o /out/mockllm ./cmd/mockllm
+ARG VERSION=docker
+RUN go build -ldflags="-s -w -X main.version=${VERSION}" -o /out/mockllm ./cmd/mockllm
 
 FROM alpine:3.23
 

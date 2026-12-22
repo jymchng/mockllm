@@ -42,7 +42,7 @@ smoke: build
 	./scripts/dev-smoke.sh
 
 docker:
-	docker build -t mockllm:latest .
+	docker build --build-arg VERSION=$$(git describe --tags --always --dirty 2>/dev/null || echo docker) -t mockllm:latest .
 
 up:
 	docker compose up --build -d

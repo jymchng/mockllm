@@ -74,7 +74,7 @@ jobs:
           name="mockllm_${VERSION}_${GOOS}_${GOARCH}"
           ext=""; if [ "$GOOS" = windows ]; then ext=.exe; fi
           mkdir -p "dist/$name"
-          go build -trimpath -ldflags "-s -w -X main.Version=${VERSION}" -o "dist/$name/mockllm$ext" ./cmd/mockllm
+          go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o "dist/$name/mockllm$ext" ./cmd/mockllm
           cp -r README.md LICENSE configs "dist/$name/"
           cd dist
           if [ "$GOOS" = windows ]; then zip -qr "$name.zip" "$name"; else tar -czf "$name.tar.gz" "$name"; fi
@@ -102,19 +102,25 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
       - name: Publish the release
         run: |
+          # Release notes: this version's CHANGELOG.md section, else commit-based.
+          awk -v h="## [${TAG#v}]" 'index($0,h)==1{on=1;next} on&&/^## /{exit} on' CHANGELOG.md > notes.md
+          notes=(--generate-notes); if [ -s notes.md ]; then notes=(--notes-file ../notes.md); fi
           cd dist
           sha256sum -- * > ../checksums.txt
           mv ../checksums.txt .
           cat checksums.txt
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             flags=(); if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
-            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes "${flags[@]}" -- *
+            gh release create "$TAG" --verify-tag --title "$TAG" "${notes[@]}" "${flags[@]}" -- *
           else
             gh release upload "$TAG" --clobber -- *
           fi
