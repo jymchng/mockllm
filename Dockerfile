@@ -1,5 +1,5 @@
 # MockLLM multi-stage build: static binary, minimal runtime, non-root.
-FROM golang:1.24-alpine AS build
+FROM golang:1.26-alpine AS build
 
 WORKDIR /src
 ENV CGO_ENABLED=0 GOFLAGS=-trimpath
@@ -10,12 +10,13 @@ RUN go mod download
 COPY . .
 RUN go build -ldflags="-s -w" -o /out/mockllm ./cmd/mockllm
 
-FROM alpine:3.20
+FROM alpine:3.23
 
 RUN adduser -D -H -u 10001 mockllm && \
     mkdir -p /app/data && chown mockllm /app/data
 
 COPY --from=build /out/mockllm /usr/local/bin/mockllm
+COPY configs/ /app/configs/
 
 USER mockllm
 WORKDIR /app

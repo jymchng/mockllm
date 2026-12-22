@@ -12,6 +12,7 @@
 
 Record real OpenAI and Anthropic traffic once, then replay the exact responses offline, streaming included.
 
+[![Docker](https://github.com/jymchng/mockllm/actions/workflows/docker.yml/badge.svg)](https://github.com/jymchng/mockllm/actions/workflows/docker.yml)
 [![License](https://img.shields.io/github/license/jymchng/mockllm?style=flat-square&color=6442D6)](LICENSE)
 [![Go version](https://img.shields.io/github/go-mod/go-version/jymchng/mockllm?style=flat-square&logo=go&logoColor=white)](go.mod)
 [![Top language](https://img.shields.io/github/languages/top/jymchng/mockllm?style=flat-square&color=6442D6)](https://github.com/jymchng/mockllm)
@@ -49,7 +50,7 @@ provider again.
 **Core promise: record once, replay deterministically, and never require the
 original LLM provider during replay.**
 
-- Primary language: Go 1.24+
+- Primary language: Go 1.26+
 - API compatibility: OpenAI + Anthropic
 - Deployment: standalone binary, Docker, Docker Compose, Kubernetes-ready
 - Storage: SQLite (default, pure Go, no CGO), PostgreSQL (pgx), in-memory
@@ -301,7 +302,7 @@ startup — never silently replayable (PRD 19.4, invariant 15).
 ```bash
 make docker          # build the image (multi-stage, non-root, healthcheck)
 make up              # compose: mockllm + postgres 17
-docker compose --profile sqlite up   # sqlite-only variant
+docker compose up mockllm-sqlite     # sqlite-only variant
 ```
 
 </div>
